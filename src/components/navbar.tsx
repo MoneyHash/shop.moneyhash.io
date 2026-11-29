@@ -24,29 +24,46 @@ export default function NavBar({
   hideCurrency = false,
   hideCart = false,
   hideConfig = false,
+  standalone = false,
 }: {
   hideCurrency?: boolean;
   hideCart?: boolean;
   hideConfig?: boolean;
+  /**
+   * For the standalone demo pages (apple-pay, google-pay, …): keeps only the
+   * logo, language and theme switchers. The logo does a full page load, since
+   * the shop and each demo page set up MoneyHash for their own environment and
+   * the SDK's shared iframe can't switch environments without a reload.
+   */
+  standalone?: boolean;
 }) {
   const { t } = useTranslation();
   const { currency, setCurrency } = useCurrency(state => state);
 
-  const navigation = [
-    { name: t('nav.shirts'), href: '#Shirts' },
-    { name: t('nav.bags'), href: '#Bags' },
-  ];
+  const navigation = standalone
+    ? []
+    : [
+        { name: t('nav.shirts'), href: '#Shirts' },
+        { name: t('nav.bags'), href: '#Bags' },
+      ];
+  const showConfig = !hideConfig && !standalone;
+  const showCurrency = !hideCurrency && !standalone;
+  const showCart = !hideCart && !standalone;
 
   return (
     <div className="fixed top-0 w-full z-30">
-      {!hideConfig && <Configuration />}
+      {showConfig && <Configuration />}
       <nav
         aria-label="Top"
         className="z-20  bg-background  border-b shadow-sm -mt-1"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex h-16 items-center">
           <div className="flex items-center">
-            <Link to="/" className="flex-shrink-0 flex items-center gap-1 me-3">
+            <Link
+              to="/"
+              reloadDocument={standalone}
+              className="flex-shrink-0 flex items-center gap-1 me-3"
+            >
               <MoneyHashLogo />
               <span className="font-semibold text-lg hidden sm:block">
                 {t('nav.shop')}
@@ -71,7 +88,7 @@ export default function NavBar({
           </div>
 
           <div className="ms-auto flex items-center gap-2">
-            {!hideCurrency && (
+            {showCurrency && (
               <>
                 <label htmlFor="currency" className="sr-only">
                   {t('nav.currency')}
@@ -95,7 +112,7 @@ export default function NavBar({
               </>
             )}
 
-            {!hideCart && <ShoppingCart />}
+            {showCart && <ShoppingCart />}
             <div className="shrink-0">
               <LanguageSwitcher />
             </div>

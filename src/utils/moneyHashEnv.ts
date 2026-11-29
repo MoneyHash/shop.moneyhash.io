@@ -6,6 +6,7 @@ declare global {
     API_URL?: string;
     MONEYHASH_VAULT_INPUT_IFRAME_URL?: string;
     MONEYHASH_VAULT_API_URL?: string;
+    MONEYHASH_CHAT_WIDGET_URL?: string;
   }
 }
 
@@ -49,11 +50,22 @@ export const isMoneyHashEnv = (env: unknown): env is MoneyHashEnv =>
  */
 export function loadMoneyHashEnv(
   storageKey: string,
-  { embedUrl }: { embedUrl?: string | null } = {},
+  options: { embedUrl?: string | null } = {},
 ): MoneyHashEnv {
   const stored = localStorage.getItem(storageKey);
   const env = isMoneyHashEnv(stored) ? stored : 'production';
+  applyMoneyHashEnv(env, options);
+  return env;
+}
 
+/**
+ * Points the SDK's `window.*` URL globals at a fixed environment, for pages
+ * without an environment picker. Same timing rule as `loadMoneyHashEnv`.
+ */
+export function applyMoneyHashEnv(
+  env: MoneyHashEnv,
+  { embedUrl }: { embedUrl?: string | null } = {},
+) {
   const globals: SdkGlobals = {
     ...ENV_GLOBALS[env],
     ...(embedUrl ? { MONEYHASH_IFRAME_URL: embedUrl } : {}),
@@ -63,8 +75,6 @@ export function loadMoneyHashEnv(
     if (value) window[key] = value;
     else delete window[key];
   });
-
-  return env;
 }
 
 /** Persists a page's environment under its own key and reloads to apply it. */

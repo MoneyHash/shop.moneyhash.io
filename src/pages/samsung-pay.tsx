@@ -5,6 +5,7 @@ import MoneyHash, {
 } from '@moneyhash/js-sdk/headless';
 import toast from 'react-hot-toast';
 import axios from 'axios';
+import NavBar from '@/components/navbar';
 import { JsonEditor } from '@/components/jsonEditor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -319,29 +320,36 @@ export default function SamsungPay() {
   }
 
   return (
-    <section className=" mx-auto px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 max-w-screen-xl">
-      <Header />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-        <div
-          className={cn(
-            'flex flex-col gap-4',
-            isLoading && 'opacity-50 animate-pulse',
-          )}
-        >
-          <div
-            ref={buttonContainerRef}
-            className="[&>*]:!w-full [&>*]:border [&>*]:border-input [&>*]:rounded"
-          />
-          {showFallbackButton && (
-            <Button onClick={() => onSamsungPayClick()}>
-              Pay with Samsung Pay
-            </Button>
-          )}
-        </div>
+    <>
+      <NavBar standalone />
 
-        <ConfigurationForm initialConfiguration={config} onUpdate={setConfig} />
-      </div>
-    </section>
+      <section className=" mx-auto px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 max-w-screen-xl">
+        <Header />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+          <div
+            className={cn(
+              'flex flex-col gap-4',
+              isLoading && 'opacity-50 animate-pulse',
+            )}
+          >
+            <div
+              ref={buttonContainerRef}
+              className="[&>*]:!w-full [&>*]:border [&>*]:border-input [&>*]:rounded"
+            />
+            {showFallbackButton && (
+              <Button onClick={() => onSamsungPayClick()}>
+                Pay with Samsung Pay
+              </Button>
+            )}
+          </div>
+
+          <ConfigurationForm
+            initialConfiguration={config}
+            onUpdate={setConfig}
+          />
+        </div>
+      </section>
+    </>
   );
 }
 

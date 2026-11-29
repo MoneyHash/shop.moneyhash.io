@@ -3,6 +3,7 @@ import MoneyHash, { IntentDetails } from '@moneyhash/js-sdk/headless';
 import toast from 'react-hot-toast';
 import { SubscriptionPlan } from '@moneyhash/js-sdk';
 import { cn } from '@/utils/cn';
+import NavBar from '@/components/navbar';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -81,29 +82,36 @@ export default function Subscriptions() {
   }, [config]);
 
   return (
-    <section className=" mx-auto px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 max-w-screen-xl">
-      <Header />
-      <div className="grid grid-cols-1 items-start md:grid-cols-3 gap-8 mt-12">
-        <div className="flex flex-col gap-4 md:col-span-2 ">
-          {isLoading ? (
-            <div className="flex items-center justify-center h-72">
-              <Loader />
-            </div>
-          ) : subscriptionPlans ? (
-            <SubscriptionEmbed
-              subscriptionPlans={subscriptionPlans}
-              planGroupId={config.planGroupId}
-              customerId={config.customerId}
-            />
-          ) : (
-            <p className="text-lg text-center text-muted-foreground">
-              No subscription plans found.
-            </p>
-          )}
+    <>
+      <NavBar standalone />
+
+      <section className=" mx-auto px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 max-w-screen-xl">
+        <Header />
+        <div className="grid grid-cols-1 items-start md:grid-cols-3 gap-8 mt-12">
+          <div className="flex flex-col gap-4 md:col-span-2 ">
+            {isLoading ? (
+              <div className="flex items-center justify-center h-72">
+                <Loader />
+              </div>
+            ) : subscriptionPlans ? (
+              <SubscriptionEmbed
+                subscriptionPlans={subscriptionPlans}
+                planGroupId={config.planGroupId}
+                customerId={config.customerId}
+              />
+            ) : (
+              <p className="text-lg text-center text-muted-foreground">
+                No subscription plans found.
+              </p>
+            )}
+          </div>
+          <ConfigurationForm
+            initialConfiguration={config}
+            onUpdate={setConfig}
+          />
         </div>
-        <ConfigurationForm initialConfiguration={config} onUpdate={setConfig} />
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 

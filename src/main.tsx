@@ -14,6 +14,7 @@ const ApplePay = lazy(() => import('@/pages/apple-pay'));
 const GooglePay = lazy(() => import('@/pages/google-pay'));
 const SamsungPay = lazy(() => import('@/pages/samsung-pay'));
 const Subscriptions = lazy(() => import('@/pages/subscriptions'));
+const AgenticCommerce = lazy(() => import('@/pages/agentic-commerce'));
 
 const router = createBrowserRouter([
   {
@@ -51,6 +52,10 @@ const router = createBrowserRouter([
       {
         path: '/subscriptions',
         element: <Subscriptions />,
+      },
+      {
+        path: '/agentic-commerce',
+        element: <AgenticCommerce />,
       },
     ],
   },

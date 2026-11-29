@@ -3,6 +3,7 @@ import MoneyHash, { Method } from '@moneyhash/js-sdk/headless';
 import toast from 'react-hot-toast';
 import GooglePayButton from '@google-pay/button-react';
 import axios from 'axios';
+import NavBar from '@/components/navbar';
 import { JsonEditor } from '@/components/jsonEditor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -116,112 +117,119 @@ export default function GooglePay() {
   }, [config]);
 
   return (
-    <section className=" mx-auto px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 max-w-screen-xl">
-      <Header />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-        <div
-          className={cn(
-            'flex flex-col gap-4',
-            isLoading && 'opacity-50 animate-pulse',
-          )}
-        >
-          <GooglePayButton
-            environment="TEST"
-            buttonColor="white"
-            buttonSizeMode="fill"
-            buttonType="pay"
-            buttonRadius={4}
-            className="[&_#gpay-button-online-api-id]:block [&_#gpay-button-online-api-id]:outline-none [&_#gpay-button-online-api-id]:border [&_#gpay-button-online-api-id]:border-input [&_#gpay-button-online-api-id]:border-solid"
-            paymentRequest={{
-              apiVersion: 2,
-              apiVersionMinor: 0,
-              allowedPaymentMethods: [
-                {
-                  type: 'CARD',
-                  parameters: {
-                    allowedAuthMethods:
-                      nativePayData?.allowed_card_auth_methods,
-                    allowedCardNetworks: nativePayData?.allowed_card_networks,
-                  },
-                  tokenizationSpecification: {
-                    type: 'PAYMENT_GATEWAY',
+    <>
+      <NavBar standalone />
+
+      <section className=" mx-auto px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8 max-w-screen-xl">
+        <Header />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+          <div
+            className={cn(
+              'flex flex-col gap-4',
+              isLoading && 'opacity-50 animate-pulse',
+            )}
+          >
+            <GooglePayButton
+              environment="TEST"
+              buttonColor="white"
+              buttonSizeMode="fill"
+              buttonType="pay"
+              buttonRadius={4}
+              className="[&_#gpay-button-online-api-id]:block [&_#gpay-button-online-api-id]:outline-none [&_#gpay-button-online-api-id]:border [&_#gpay-button-online-api-id]:border-input [&_#gpay-button-online-api-id]:border-solid"
+              paymentRequest={{
+                apiVersion: 2,
+                apiVersionMinor: 0,
+                allowedPaymentMethods: [
+                  {
+                    type: 'CARD',
                     parameters: {
-                      gateway: nativePayData?.gateway,
-                      gatewayMerchantId: nativePayData?.gateway_merchant_id,
+                      allowedAuthMethods:
+                        nativePayData?.allowed_card_auth_methods,
+                      allowedCardNetworks: nativePayData?.allowed_card_networks,
                     },
-                  },
-                },
-              ],
-              merchantInfo: {
-                merchantId: nativePayData?.merchant_id,
-                merchantName: nativePayData?.merchant_name,
-              },
-              transactionInfo: {
-                totalPriceStatus: 'FINAL',
-                totalPriceLabel: 'Total',
-                totalPrice: `${nativePayData?.amount}`,
-                currencyCode: nativePayData?.currency_code,
-                countryCode: nativePayData?.country_code || 'US',
-              },
-              emailRequired: true,
-            }}
-            onLoadPaymentData={async paymentRequest => {
-              setIsLoading(true);
-              const { paymentMethodData, email } = paymentRequest;
-              const paymentToken = paymentMethodData.tokenizationData.token;
-              const googlePayReceipt = {
-                receipt: paymentToken,
-                receiptBillingData: {
-                  email,
-                },
-              };
-              logJSON.info('GooglePay Receipt', googlePayReceipt);
-
-              let intentId;
-
-              try {
-                intentId = await axios
-                  .post(
-                    `${API_URLS[config.env]}/payments/intent/`,
-                    JSON.parse(config.intentConfig),
-                    {
-                      headers: {
-                        'x-api-key': config.apiKey,
+                    tokenizationSpecification: {
+                      type: 'PAYMENT_GATEWAY',
+                      parameters: {
+                        gateway: nativePayData?.gateway,
+                        gatewayMerchantId: nativePayData?.gateway_merchant_id,
                       },
                     },
-                  )
-                  .then(res => res.data.data.id);
-              } catch (error) {
-                toast.error('Failed to create intent, check logs');
-                logJSON.error('Create Intent', error);
-              }
+                  },
+                ],
+                merchantInfo: {
+                  merchantId: nativePayData?.merchant_id,
+                  merchantName: nativePayData?.merchant_name,
+                },
+                transactionInfo: {
+                  totalPriceStatus: 'FINAL',
+                  totalPriceLabel: 'Total',
+                  totalPrice: `${nativePayData?.amount}`,
+                  currencyCode: nativePayData?.currency_code,
+                  countryCode: nativePayData?.country_code || 'US',
+                },
+                emailRequired: true,
+              }}
+              onLoadPaymentData={async paymentRequest => {
+                setIsLoading(true);
+                const { paymentMethodData, email } = paymentRequest;
+                const paymentToken = paymentMethodData.tokenizationData.token;
+                const googlePayReceipt = {
+                  receipt: paymentToken,
+                  receiptBillingData: {
+                    email,
+                  },
+                };
+                logJSON.info('GooglePay Receipt', googlePayReceipt);
 
-              try {
-                await moneyHash.proceedWith({
-                  type: 'method',
-                  id: 'GOOGLE_PAY',
-                  intentId,
-                });
+                let intentId;
 
-                const intentDetails = await moneyHash.submitPaymentReceipt({
-                  nativeReceiptData: googlePayReceipt,
-                  intentId,
-                });
-                logJSON.response('Submit Receipt', intentDetails);
-                toast.success(`Submitted receipt successfully, check logs.`);
-              } catch (error) {
-                toast.error('Failed to submit receipt, check logs');
-                logJSON.error('Submit Receipt', error);
-              }
+                try {
+                  intentId = await axios
+                    .post(
+                      `${API_URLS[config.env]}/payments/intent/`,
+                      JSON.parse(config.intentConfig),
+                      {
+                        headers: {
+                          'x-api-key': config.apiKey,
+                        },
+                      },
+                    )
+                    .then(res => res.data.data.id);
+                } catch (error) {
+                  toast.error('Failed to create intent, check logs');
+                  logJSON.error('Create Intent', error);
+                }
 
-              setIsLoading(false);
-            }}
+                try {
+                  await moneyHash.proceedWith({
+                    type: 'method',
+                    id: 'GOOGLE_PAY',
+                    intentId,
+                  });
+
+                  const intentDetails = await moneyHash.submitPaymentReceipt({
+                    nativeReceiptData: googlePayReceipt,
+                    intentId,
+                  });
+                  logJSON.response('Submit Receipt', intentDetails);
+                  toast.success(`Submitted receipt successfully, check logs.`);
+                } catch (error) {
+                  toast.error('Failed to submit receipt, check logs');
+                  logJSON.error('Submit Receipt', error);
+                }
+
+                setIsLoading(false);
+              }}
+            />
+          </div>
+
+          <ConfigurationForm
+            initialConfiguration={config}
+            onUpdate={setConfig}
           />
         </div>
-
-        <ConfigurationForm initialConfiguration={config} onUpdate={setConfig} />
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
