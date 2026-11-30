@@ -978,7 +978,7 @@ export function Click2PayCardForm({
           ) {
             const cardTokenIntentId = await axiosInstance
               .post(
-                'https://staging-web.moneyhash.io/api/v1.4/tokens/cards/',
+                'https://web.moneyhash.io/api/v1.4/tokens/cards/',
                 {
                   card_token_type: 'UNIVERSAL',
                   webhook_url:
@@ -1065,7 +1065,7 @@ export function Click2PayCardForm({
             deleteCookie('c2p');
             moneyHash.click2Pay
               .init({
-                env: 'sandbox',
+                env: 'production',
                 dpaLocale: 'en_US',
                 srcDpaId: click2payNativeData.dpa_id,
                 dpaData: {
@@ -1194,7 +1194,7 @@ export function Click2PayCardForm({
               deleteCookie('c2p');
               moneyHash.click2Pay
                 .init({
-                  env: 'sandbox',
+                  env: 'production',
                   dpaLocale: 'en_US',
                   srcDpaId: click2payNativeData.dpa_id,
                   dpaData: {

@@ -67,7 +67,7 @@ export function ClickToPayProvider({
     async function initializeC2P() {
       try {
         const { availableCardBrands } = await moneyHash.click2Pay.init({
-          env: 'sandbox',
+          env: 'production',
           dpaLocale: 'en_US',
           srcDpaId: nativePayData!.dpa_id,
           dpaData: {
