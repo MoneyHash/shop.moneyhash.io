@@ -136,7 +136,7 @@ export default function Home() {
         ))}
       </main>
 
-      {localEnv === 'staging' && customerId && (
+      {localEnv === 'production' && customerId && (
         <ChatBot customerId={customerId} />
       )}
     </div>
