@@ -3,9 +3,13 @@
 import MoneyHashHeadless, {
   type MoneyHashHeadless as MoneyHashHeadlessInstance,
 } from '@moneyhash/js-sdk/headless';
-import Agentic from '@moneyhash/js-sdk/agentic';
+import Agentic from '@moneyhash/js-sdk/plugins/agentic';
 import safeLocalStorage from '@/utils/safeLocalStorage';
-import { loadMoneyHashEnv, storeMoneyHashEnv } from '@/utils/moneyHashEnv';
+import {
+  loadMoneyHashEnv,
+  moneyHashRegion,
+  storeMoneyHashEnv,
+} from '@/utils/moneyHashEnv';
 
 // The shop (home, checkout, order, chatbot) keeps its environment under `env`.
 // The standalone test pages (apple-pay, google-pay, …) each have their own key
@@ -67,5 +71,6 @@ export const moneyHash = new MoneyHashHeadless({
   },
   publicApiKey: safeLocalStorage.getItem('publicApiKey') || '',
   locale: safeLocalStorage.getItem('language') || 'en',
+  region: moneyHashRegion,
   plugins: [new Agentic()] as unknown as [],
 }) as unknown as MoneyHashHeadlessInstance<'payment'> & { agentic: Agentic };

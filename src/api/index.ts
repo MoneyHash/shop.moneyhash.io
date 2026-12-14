@@ -1,16 +1,13 @@
 import axios from 'axios';
 import safeLocalStorage from '@/utils/safeLocalStorage';
+import { moneyHashApiUrls } from '@/utils/moneyHashEnv';
 
 const localEnv = (localStorage.getItem('env') || 'production') as
   | 'staging'
   | 'production'
   | 'preprod';
 
-const baseURLs = {
-  staging: 'https://staging-web.moneyhash.io/api/v1.1',
-  production: 'https://web.moneyhash.io/api/v1.1',
-  preprod: 'https://preprod-web.moneyhash.io/api/v1.1',
-} as const;
+const baseURLs = moneyHashApiUrls('/api/v1.1');
 
 const axiosInstance = axios.create({
   baseURL: baseURLs[localEnv],

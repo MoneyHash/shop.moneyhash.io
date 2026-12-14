@@ -20,7 +20,11 @@ import Loader from '@/components/loader';
 import { IntentStateRenderer } from '@/components/checkout/intentStateRenderer';
 import { MoneyHashProvider } from '@/context/moneyHashProvider';
 import { SubscriptionPlanCard } from '@/components/subscriptionPlanCard';
-import { loadMoneyHashEnv, storeMoneyHashEnv } from '@/utils/moneyHashEnv';
+import {
+  loadMoneyHashEnv,
+  moneyHashRegion,
+  storeMoneyHashEnv,
+} from '@/utils/moneyHashEnv';
 
 type Env = 'production' | 'staging';
 
@@ -38,6 +42,7 @@ const storedEnv = loadMoneyHashEnv(ENV_KEY) as Env;
 const moneyHash = new MoneyHash({
   type: 'payment',
   publicApiKey: '',
+  region: moneyHashRegion,
 });
 
 export default function Subscriptions() {

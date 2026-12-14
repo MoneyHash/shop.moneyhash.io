@@ -18,7 +18,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/utils/cn';
 import { logJSON } from '@/utils/logJSON';
-import { loadMoneyHashEnv, storeMoneyHashEnv } from '@/utils/moneyHashEnv';
+import {
+  loadMoneyHashEnv,
+  moneyHashApiUrls,
+  moneyHashRegion,
+  storeMoneyHashEnv,
+} from '@/utils/moneyHashEnv';
 
 type Env = 'production' | 'staging' | 'preprod';
 
@@ -49,14 +54,11 @@ const defaultConfig = JSON.stringify(
 // This page keeps its own environment, independent of the shop's `env`.
 const ENV_KEY = 'google-pay-env';
 const storedEnv = loadMoneyHashEnv(ENV_KEY);
-const API_URLS: Record<Env, string> = {
-  production: 'https://web.moneyhash.io/api/v1.1',
-  staging: 'https://staging-web.moneyhash.io/api/v1.1',
-  preprod: 'https://preprod-web.moneyhash.io/api/v1.1',
-};
+const API_URLS: Record<Env, string> = moneyHashApiUrls('/api/v1.1');
 const moneyHash = new MoneyHash({
   type: 'payment',
   publicApiKey: '',
+  region: moneyHashRegion,
 });
 
 export default function GooglePay() {

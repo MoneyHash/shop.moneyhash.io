@@ -11,7 +11,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowUp, Plus, ShoppingBag, X } from 'lucide-react';
 import MoneyHash from '@moneyhash/js-sdk/headless';
-import Agentic from '@moneyhash/js-sdk/agentic';
+import Agentic from '@moneyhash/js-sdk/plugins/agentic';
 import MoneyHashAgenticCommerce, {
   MoneyHashAgenticCommerceAppearance,
   MoneyHashAgenticCommerceColors,
@@ -399,15 +399,16 @@ function toSdkRadius(value: string) {
 
 /**
  * Payments in the chat go through the agentic service's sample merchant, which
- * creates and charges consents for its own checkouts with its own API key.
- * The sample merchant only finds checkouts of the customer the chat token was
- * issued for, so every call names that customer.
+ * creates and charges consents for its own checkouts with its own API key, and
+ * creates Triggers for buying later. The sample merchant only finds checkouts
+ * of the customer the chat token was issued for, so every call names that
+ * customer.
  */
 function samplePaymentHandlers(
   customerId: string,
 ): Pick<
   MoneyHashAgenticCommerceConfig,
-  'onCreateConsent' | 'onExecutePayment'
+  'onCreateConsent' | 'onExecutePayment' | 'onCreateTrigger'
 > {
   const merchantUrl = `${AGENTIC_URL}/sample-merchant`;
   const headers = { 'X-Customer-Id': customerId };
@@ -439,6 +440,25 @@ function samplePaymentHandlers(
       // 202: still processing; the agent confirms the outcome itself.
       if (response.status === 202) return { orderId: null };
       return { orderId: response.data.order_id ?? null };
+    },
+    onCreateTrigger: async ({ proposal, savedCardId }) => {
+      const { data } = await axios.post<{
+        consent_id: string;
+        intent_id: string | null;
+        intent_secret: string | null;
+        trigger_id: string;
+      }>(
+        `${merchantUrl}/triggers`,
+        { proposal, saved_card_id: savedCardId },
+        { headers },
+      );
+      logJSON.response('Create trigger', data);
+      return {
+        consentId: data.consent_id,
+        intentId: data.intent_id,
+        intentSecret: data.intent_secret,
+        triggerId: data.trigger_id,
+      };
     },
   };
 }

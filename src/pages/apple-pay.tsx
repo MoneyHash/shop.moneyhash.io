@@ -27,7 +27,13 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/utils/cn';
 import { logJSON } from '@/utils/logJSON';
-import { loadMoneyHashEnv, storeMoneyHashEnv } from '@/utils/moneyHashEnv';
+import {
+  loadMoneyHashEnv,
+  moneyHashApiUrls,
+  moneyHashRegion,
+  storeMoneyHashEnv,
+  vaultApiBaseUrl,
+} from '@/utils/moneyHashEnv';
 
 type Env = 'production' | 'staging' | 'preprod';
 
@@ -58,15 +64,12 @@ const defaultConfig = JSON.stringify(
 // This page keeps its own environment, independent of the shop's `env`.
 const ENV_KEY = 'apple-pay-env';
 const storedEnv = loadMoneyHashEnv(ENV_KEY);
-const API_URLS: Record<Env, string> = {
-  production: 'https://web.moneyhash.io/api/v1.1',
-  staging: 'https://staging-web.moneyhash.io/api/v1.1',
-  preprod: 'https://preprod-web.moneyhash.io/api/v1.1',
-};
+const API_URLS: Record<Env, string> = moneyHashApiUrls('/api/v1.1');
 
 const moneyHash = new MoneyHash({
   type: 'payment',
   publicApiKey: '',
+  region: moneyHashRegion,
 });
 
 // Hardcoded Apple Pay native data used by the "Fixed Native Data" button, so we
@@ -602,8 +605,7 @@ export default function ApplePay() {
                     recurringPaymentRequest: {
                       paymentDescription: 'Payment Description',
                       managementURL: window.location.href,
-                      tokenNotificationURL:
-                        'https://vault-staging.moneyhash.io/api/v1/apple_pay_decryption/merchant-token-events',
+                      tokenNotificationURL: `${vaultApiBaseUrl}/api/v1/apple_pay_decryption/merchant-token-events`,
                       regularBilling: {
                         label: 'Dummy data',
                         amount: `${nativePayData.amount}`,
@@ -731,8 +733,7 @@ export default function ApplePay() {
                         automaticReloadPaymentThresholdAmount: '5',
                       },
                       managementURL: window.location.href,
-                      tokenNotificationURL:
-                        'https://vault-staging.moneyhash.io/api/v1/apple_pay_decryption/merchant-token-events',
+                      tokenNotificationURL: `${vaultApiBaseUrl}/api/v1/apple_pay_decryption/merchant-token-events`,
                     },
                   });
                 } catch (error) {

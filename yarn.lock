@@ -638,10 +638,10 @@
   dependencies:
     "@monaco-editor/loader" "^1.4.0"
 
-"@moneyhash/js-sdk@2.15.0-agentic.5":
-  version "2.15.0-agentic.5"
-  resolved "https://registry.yarnpkg.com/@moneyhash/js-sdk/-/js-sdk-2.15.0-agentic.5.tgz#65a066192e89345ca452fe36f6e48e1d88d996e0"
-  integrity sha512-PK2Zda5eUE2wE4v9GiqaDnuOgiu+rsbdUioBA1dboJa+GnrP75mTurhoZv0gY6+71OQFmib8igVnTXjrA9NsRw==
+"@moneyhash/js-sdk@2.22.0-agentic.1":
+  version "2.22.0-agentic.1"
+  resolved "https://registry.yarnpkg.com/@moneyhash/js-sdk/-/js-sdk-2.22.0-agentic.1.tgz#d0fd45a4d9a5d84237ae84597ee988e47e130a7d"
+  integrity sha512-PO/dOv9FOszeVU6oU9ghW0r5/tyggFymOR1F4dBonWy5ZFr+yu+gRb+Ym8gTzV5nkxMI1YawpalaoTtEWApefQ==
 
 "@nodelib/fs.scandir@2.1.5":
   version "2.1.5"
