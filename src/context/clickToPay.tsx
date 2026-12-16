@@ -78,18 +78,18 @@ export function ClickToPayProvider({
               transactionAmount: totalPrice,
               transactionCurrencyCode: currency,
             },
-            merchantCategoryCode: '0001',
+            merchantCategoryCode: '5734',
             merchantCountryCode: 'US',
             acquirerData: [
               {
                 cardBrand: 'mastercard',
-                acquirerMerchantId: 'SRC3DS',
-                acquirerBIN: '545301',
+                acquirerMerchantId: 'YEOSXCMZDKKJMWY',
+                acquirerBIN: '400077',
               },
               {
                 cardBrand: 'visa',
-                acquirerMerchantId: '33334444',
-                acquirerBIN: '432104',
+                acquirerMerchantId: 'YEOSXCMZDKKJMWY',
+                acquirerBIN: '400077',
               },
             ],
           },
